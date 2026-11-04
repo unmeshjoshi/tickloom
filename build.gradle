@@ -84,6 +84,7 @@ dependencies {
     testImplementation "jepsen:jepsen:${versions.jepsen}"     // Testing framework (Jepsen pulls org.clojure:clojure transitively)
     testImplementation "org.junit.jupiter:junit-jupiter:${versions.junit}"
     testImplementation "org.mockito:mockito-core:${versions.mockito}"
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.3.0'
 }
 
 // =============================================================================

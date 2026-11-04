@@ -75,10 +75,20 @@ public class TickCompletableFuture<T> {
         FAILED
     }
 
+    private final Thread ownerThread = Thread.currentThread();
     private State state = State.PENDING;
     private T result;
     private Throwable exception;
     private BiConsumer<T, Throwable> callback;
+
+    private void checkOnOwnerThread() {
+        if (Thread.currentThread() != ownerThread) {
+            throw new IllegalStateException(
+                    "TickCompletableFuture must be accessed on its owner (tick) thread ["
+                            + ownerThread.getName() + "], but was called from ["
+                            + Thread.currentThread().getName() + "]");
+        }
+    }
 
     public static <T> TickCompletableFuture<T> completed(T value) {
         TickCompletableFuture<T> future = new TickCompletableFuture<>();
@@ -137,6 +147,7 @@ public class TickCompletableFuture<T> {
      * @param result the result name
      */
     public void complete(T result) {
+        checkOnOwnerThread();
         if (state != State.PENDING) {
             throw new IllegalStateException("Future is already resolved");
         }
@@ -155,6 +166,7 @@ public class TickCompletableFuture<T> {
      * @param exception the exception that caused the failure
      */
     public void fail(Throwable exception) {
+        checkOnOwnerThread();
         if (state != State.PENDING) {
             throw new IllegalStateException("Future is already resolved");
         }
@@ -174,6 +186,7 @@ public class TickCompletableFuture<T> {
      * @return this future for method chaining
      */
     public TickCompletableFuture<T> whenComplete(BiConsumer<T, Throwable> callback) {
+        checkOnOwnerThread();
         TickCompletableFuture<T> nextStage = new TickCompletableFuture<>();
 
         BiConsumer<T, Throwable> wrappedCallback = (res, ex) -> {

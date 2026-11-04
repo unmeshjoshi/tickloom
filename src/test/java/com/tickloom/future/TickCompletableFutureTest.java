@@ -463,4 +463,26 @@ class TickCompletableFutureTest {
         step3.complete(true);
         assertEquals(true, finalResult.get());
     }
+
+    @Test
+    @DisplayName("Should reject complete, fail, and whenComplete from a non-owner thread")
+    void shouldRejectCallsFromNonOwnerThread() throws InterruptedException {
+        TickCompletableFuture<String> ownedByMain = new TickCompletableFuture<>();
+        AtomicReference<Throwable> completeError = new AtomicReference<>();
+        AtomicReference<Throwable> failError = new AtomicReference<>();
+        AtomicReference<Throwable> callbackError = new AtomicReference<>();
+
+        Thread background = new Thread(() -> {
+            completeError.set(assertThrows(IllegalStateException.class, () -> ownedByMain.complete("wrong-thread")));
+            failError.set(assertThrows(IllegalStateException.class, () -> ownedByMain.fail(new RuntimeException())));
+            callbackError.set(assertThrows(IllegalStateException.class, () -> ownedByMain.whenComplete((r, e) -> {})));
+        }, "io-worker");
+        background.start();
+        background.join();
+
+        assertTrue(completeError.get().getMessage().contains("owner (tick) thread"));
+        assertTrue(failError.get().getMessage().contains("owner (tick) thread"));
+        assertTrue(callbackError.get().getMessage().contains("owner (tick) thread"));
+        assertTrue(ownedByMain.isPending(), "Future must remain untouched after rejected cross-thread calls");
+    }
 }

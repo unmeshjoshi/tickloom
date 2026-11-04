@@ -3,9 +3,9 @@ package com.tickloom.messaging;
 import com.tickloom.ProcessId;
 import com.tickloom.util.Timeout;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  */
 public class RequestWaitingList<Key, Response> {
     
-    private final Map<Key, CallbackDetails> pendingRequests = new ConcurrentHashMap<>();
+    private final Map<Key, CallbackDetails> pendingRequests = new LinkedHashMap<>();
     private final long expirationTicks;
 
     /**
